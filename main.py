@@ -27,7 +27,7 @@ import sys
 PRICE_DIV = 100000.0
 MIN_NOTIONAL = 100_000_000
 
-CORE_USDC = 630.0
+CORE_USDC = 700.0
 SNAP_USDC = 350.0
 PACE_USDC = 100.0
 RELOAD_USDC = 104.0
@@ -229,7 +229,7 @@ class Bot:
             exit_now = False
             stopped = False
             if kind == "pace":
-                if ret_bps <= -SL_PACE or ret_bps >= TP_PACE or held >= HOLD_PACE or ind["z20"] >= 0.3 or pos >= 236 or (pos >= 228 and held >= 3):
+                if ret_bps <= -SL_PACE or ret_bps >= TP_PACE or held >= HOLD_PACE or ind["z20"] >= 0.3 or pos >= 236 or (pos >= 228 and held >= 3) or (pos >= 218 and held >= 2 and self.trades_block < 20):
                     exit_now = True
             elif kind == "snap":
                 if ret_bps <= -SL_SNAP or held >= HOLD_SNAP:
