@@ -47,7 +47,7 @@ Z_SNAP = -1.8
 DROP_SNAP = -100.0
 EXT_MAX = 20.0
 CHASE_R10 = 55.0
-PACE_TARGET = 22
+PACE_TARGET = 27
 DOWN_EXIT_STREAK = 3
 DOWN_EXIT_RET = -60.0
 CORE_R60_MIN = 20.0
@@ -229,7 +229,7 @@ class Bot:
             exit_now = False
             stopped = False
             if kind == "pace":
-                if ret_bps <= -SL_PACE or ret_bps >= TP_PACE or held >= HOLD_PACE or ind["z20"] >= 0.3:
+                if ret_bps <= -SL_PACE or ret_bps >= TP_PACE or held >= HOLD_PACE or ind["z20"] >= 0.3 or pos >= 236:
                     exit_now = True
             elif kind == "snap":
                 if ret_bps <= -SL_SNAP or held >= HOLD_SNAP:
@@ -335,7 +335,7 @@ class Bot:
                 if order is not None:
                     self.entry_kind = "pace"
                     return [order]
-        if pos == 235 and self.trades_block <= 21 and ind["z20"] <= -0.2 and regime != "CLEAR_DOWN":
+        if pos >= 230 and self.trades_block < 26 and ind["z20"] <= -0.2 and (regime != "CLEAR_DOWN" or ind["r5"] >= -12):
             order = self._buy(seq, PACE_USDC, cash)
             if order is not None:
                 self.entry_kind = "pace"
