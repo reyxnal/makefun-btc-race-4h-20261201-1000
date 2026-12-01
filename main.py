@@ -260,8 +260,8 @@ class Bot:
                     if order is not None:
                         self.reload_at = -1
                         return [order]
-            if ((deficit >= 2 or (pos >= 170 and deficit >= 1) or (pos >= 195 and self.trades_block < 24)) and pos <= 228
-                    and kind != "pace" and seq >= self.last_trim_seq + (4 if pos >= 195 else 6)):
+            if ((deficit >= 2 or (pos >= 170 and deficit >= 1) or (pos >= 195 and self.trades_block < 24)) and pos <= 232
+                    and kind != "pace" and seq >= self.last_trim_seq + (3 if pos >= 195 else 6)):
                 pos_value = (qty * bar["c"] // 10 ** 7) / 1e6
                 if pos_value >= 150.0:
                     sell_qty = int(qty * RELOAD_USDC / pos_value)
@@ -328,7 +328,7 @@ class Bot:
             else:
                 z_need = -0.8 if pos < 205 else -0.3
                 dip_ok = ind["z20"] <= z_need
-            if pos >= 205 and self.trades_block < 22 and ind["z20"] <= 0.2 and ind["r5"] >= -15:
+            if pos >= 205 and self.trades_block < 22 and ind["z20"] <= (0.8 if pos >= 215 and self.trades_block < 20 else 0.2) and ind["r5"] >= -15:
                 dip_ok = True
             if self.halted:
                 dip_ok = ind["z20"] <= -2.0 and self.trades_block < 20
@@ -337,7 +337,7 @@ class Bot:
                 if order is not None:
                     self.entry_kind = "pace"
                     return [order]
-        if pos >= 230 and self.trades_block < 26 and ind["z20"] <= -0.2 and (regime != "CLEAR_DOWN" or ind["r5"] >= -12):
+        if pos >= 230 and self.trades_block < 26 and ind["z20"] <= (0.5 if self.trades_block < 20 else -0.2) and (regime != "CLEAR_DOWN" or ind["r5"] >= -12):
             order = self._buy(seq, PACE_USDC, cash)
             if order is not None:
                 self.entry_kind = "pace"
