@@ -40,7 +40,7 @@ TRAIL_BPS = 90.0
 SNAP_TRAIL_ARM = 45.0
 SNAP_TRAIL = 60.0
 TP_SNAP = 55.0
-TP_PACE = 14.0
+TP_PACE = 28.0
 HOLD_SNAP = 90
 HOLD_PACE = 12
 Z_SNAP = -1.8
@@ -229,7 +229,7 @@ class Bot:
             exit_now = False
             stopped = False
             if kind == "pace":
-                if ret_bps <= -SL_PACE or ret_bps >= TP_PACE or held >= HOLD_PACE or ind["z20"] >= 0.3 or pos >= 236:
+                if ret_bps <= -SL_PACE or ret_bps >= TP_PACE or held >= HOLD_PACE or ind["z20"] >= 0.3 or pos >= 236 or (pos >= 228 and held >= 3):
                     exit_now = True
             elif kind == "snap":
                 if ret_bps <= -SL_SNAP or held >= HOLD_SNAP:
@@ -255,13 +255,13 @@ class Bot:
                         self.snap_blocked_until = seq + 30
                 return [self._sell(seq, qty)]
             if self.reload_at >= 0 and seq >= self.reload_at:
-                if regime != "CLEAR_DOWN" or ind["z20"] <= -1.5 or pos >= 220:
+                if regime != "CLEAR_DOWN" or ind["z20"] <= -1.5 or pos >= 220 or (pos >= 200 and self.trades_block < 22):
                     order = self._buy(seq, RELOAD_USDC, cash, tag="r")
                     if order is not None:
                         self.reload_at = -1
                         return [order]
-            if ((deficit >= 2 or (pos >= 170 and deficit >= 1)) and pos <= 228
-                    and kind != "pace" and seq >= self.last_trim_seq + 6):
+            if ((deficit >= 2 or (pos >= 170 and deficit >= 1) or (pos >= 195 and self.trades_block < 24)) and pos <= 228
+                    and kind != "pace" and seq >= self.last_trim_seq + (4 if pos >= 195 else 6)):
                 pos_value = (qty * bar["c"] // 10 ** 7) / 1e6
                 if pos_value >= 150.0:
                     sell_qty = int(qty * RELOAD_USDC / pos_value)
@@ -328,6 +328,8 @@ class Bot:
             else:
                 z_need = -0.8 if pos < 205 else -0.3
                 dip_ok = ind["z20"] <= z_need
+            if pos >= 205 and self.trades_block < 22 and ind["z20"] <= 0.2 and ind["r5"] >= -15:
+                dip_ok = True
             if self.halted:
                 dip_ok = ind["z20"] <= -2.0 and self.trades_block < 20
             if dip_ok:
